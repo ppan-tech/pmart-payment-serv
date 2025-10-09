@@ -5,35 +5,33 @@ import com.pmart.pmartpaymentserv.exceptions.PaymentErrorCode;
 import com.pmart.pmartpaymentserv.exceptions.PaymentProcessingException;
 import com.pmart.pmartpaymentserv.paymentgateways.PaymentGateway;
 import com.pmart.pmartpaymentserv.paymentgateways.PaymentGatewayFactory;
+import com.pmart.pmartpaymentserv.services.PaymentService;
+import com.stripe.exception.StripeException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/payments/v1")
 public class PaymentController {
-    private final PaymentGatewayFactory factory;
+    ///
+    private PaymentService paymentService;
 
-    public PaymentController(PaymentGatewayFactory factory) {
-        this.factory = factory;
+    public PaymentController( PaymentService paymentService) {
+        this.paymentService = paymentService;
     }
-
     @PostMapping("/initiate")
-    public ResponseEntity<String>  initiatePayment(@RequestParam String gateway,
-                                  @RequestBody PaymentRequestDTO paymentRequest){
-
-        try {
-            PaymentGateway paymentGateway = factory.getGateway(gateway);
-            String link = paymentGateway.generatePaymentLink(paymentRequest);
-            return ResponseEntity.ok(link);//this returns "Payment link for the requested order"
-        } catch (PaymentProcessingException ex) {
-            throw ex; // already wrapped with code, no need to re-wrap
-        } catch (Exception ex) {
-            // Wrap ANY exception (StripeException, NullPointer, etc.).This is a fallback, per my Architecture.
-            throw new PaymentProcessingException("Failed to process payment for gateway: " + gateway, gateway, PaymentErrorCode.UNKNOWN_ERROR);
-        }
+    public String initiatePayment(@RequestParam String gateway,
+                                  @RequestBody PaymentRequestDTO paymentRequest) {
+        return paymentService.generatePaymentLink(gateway, paymentRequest);
     }
 }
     /*
       Note that : If something fails that’s not gateway-specific (e.g., misconfiguration, network issues, coding errors),
       then we will still wrap it in a unified PaymentProcessingException with a generic code.
+      Core Principle:
+      1) Never leak third-party exceptions directly to the controller or API layer.
+        2) The controller should never directly call other services.The service layer (in this case, PaymentServiceImpl)
+            is responsible for all business logic — including inter-service communication.This makes logic
+             to be reused across multiple controllers if needed in future.It makes unit testing easier and
+             separation of concerns clearer.
     */
