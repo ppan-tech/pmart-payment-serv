@@ -1,5 +1,11 @@
 package com.pmart.pmartpaymentserv.dtos;
 
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
+import com.pmart.pmartpaymentserv.enums.PaymentType;
+import jakarta.validation.constraints.NotNull;
+
+
 /*
     PaymentRequestDTO is a Data Transfer Object (DTO) that encapsulates the details required to initiate a payment.
     It includes fields for product name, amount, currency, success redirect URL, and optional fields like description and customer email for future expansion
@@ -14,14 +20,28 @@ package com.pmart.pmartpaymentserv.dtos;
 
  */
 
+@JsonDeserialize(builder = PaymentRequestDTO.Builder.class)
 public class PaymentRequestDTO {
+
+    @NotNull(message = "Product name is required")
     private final String productName;
+
+    @NotNull(message = "Amount is required")
     private final Long amount;
+
+    @NotNull(message = "Currency is required")
     private final String currency;
+
+    @NotNull(message = "Success redirect URL is required")
     private final String successRedirectUrl;
+
     private final String description; // optional future field
     private final String customerEmail; // optional future field
-    private final Long orderId; // optional future field
+    private final Long orderId; // optional depending on field :'payment type'
+    private final Long quantity; // optional future field
+
+    @NotNull(message = "Payment type is required")
+    private final PaymentType paymentType;
     private PaymentRequestDTO(Builder builder) {
         this.productName = builder.productName;
         this.amount = builder.amount;
@@ -30,6 +50,8 @@ public class PaymentRequestDTO {
         this.description = builder.description;
         this.customerEmail = builder.customerEmail;
         this.orderId = builder.orderId;
+        this.quantity = builder.quantity;
+        this.paymentType = builder.paymentType;
     }
 
     // Getters only (for immutability)
@@ -40,8 +62,10 @@ public class PaymentRequestDTO {
     public String getDescription() { return description; }
     public String getCustomerEmail() { return customerEmail; }
     public Long getOrderId() { return orderId; }
-
+    public Long getQuantity() { return quantity; }
+    public PaymentType getPaymentType() { return paymentType; }
     //  Builder Pattern
+    @JsonPOJOBuilder(withPrefix = "")
     public static class Builder {
         private String productName;
         private Long amount;
@@ -50,6 +74,8 @@ public class PaymentRequestDTO {
         private String description;
         private String customerEmail;
         private Long orderId;
+        private Long quantity;
+        private PaymentType paymentType;
 
         public Builder productName(String productName) {
             this.productName = productName;
@@ -85,6 +111,17 @@ public class PaymentRequestDTO {
             this.orderId = orderId;
             return this;
         }
+
+        public Builder quantity(Long quantity) {
+            this.quantity = quantity;
+            return this;
+        }
+
+        public Builder paymentType(PaymentType paymentType) {
+            this.paymentType = paymentType;
+            return this;
+        }
+
         public PaymentRequestDTO build() {
             return new PaymentRequestDTO(this);
         }
