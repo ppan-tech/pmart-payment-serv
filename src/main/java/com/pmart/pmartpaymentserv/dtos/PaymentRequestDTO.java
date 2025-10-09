@@ -21,7 +21,7 @@ public class PaymentRequestDTO {
     private final String successRedirectUrl;
     private final String description; // optional future field
     private final String customerEmail; // optional future field
-
+    private final Long orderId; // optional future field
     private PaymentRequestDTO(Builder builder) {
         this.productName = builder.productName;
         this.amount = builder.amount;
@@ -29,6 +29,7 @@ public class PaymentRequestDTO {
         this.successRedirectUrl = builder.successRedirectUrl;
         this.description = builder.description;
         this.customerEmail = builder.customerEmail;
+        this.orderId = builder.orderId;
     }
 
     // Getters only (for immutability)
@@ -38,6 +39,7 @@ public class PaymentRequestDTO {
     public String getSuccessRedirectUrl() { return successRedirectUrl; }
     public String getDescription() { return description; }
     public String getCustomerEmail() { return customerEmail; }
+    public Long getOrderId() { return orderId; }
 
     //  Builder Pattern
     public static class Builder {
@@ -47,6 +49,7 @@ public class PaymentRequestDTO {
         private String successRedirectUrl;
         private String description;
         private String customerEmail;
+        private Long orderId;
 
         public Builder productName(String productName) {
             this.productName = productName;
@@ -78,6 +81,10 @@ public class PaymentRequestDTO {
             return this;
         }
 
+        public Builder orderId(Long orderId) {
+            this.orderId = orderId;
+            return this;
+        }
         public PaymentRequestDTO build() {
             return new PaymentRequestDTO(this);
         }
