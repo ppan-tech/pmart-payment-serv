@@ -6,6 +6,7 @@ import com.pmart.pmartpaymentserv.exceptions.PaymentProcessingException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -67,4 +68,15 @@ public class GlobalExceptionHandler {
                 .status(PaymentErrorCode.UNKNOWN_ERROR.getHttpStatus())
                 .body(response);
     }
+
+    /*@ExceptionHandler(Exception.class)
+    public String handleGenericException(Exception ex) {
+        String traceId = MDC.get("traceId");
+
+        logger.error("[TraceID: {}] Unexpected error: {}", traceId, ex.getMessage(), ex);
+
+        return ex.getMessage();
+    }*/
+
+
 }
